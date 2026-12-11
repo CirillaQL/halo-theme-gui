@@ -152,6 +152,14 @@ spec:
           max: 24
           step: 1
           if: "$get(photos_enabled).value"
+    - group: article
+      label: 文章
+      formSchema:
+        - $formkit: checkbox
+          name: show_views
+          label: 文章页显示阅读量
+          help: 关闭后，文章详情页的标题下方不再显示阅读量，仍显示日期、字数与标签。
+          value: true
     - group: nav
       label: 导航
       formSchema:

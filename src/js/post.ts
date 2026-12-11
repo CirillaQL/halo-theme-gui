@@ -84,6 +84,11 @@ function trimParagraphBreaks(root: HTMLElement) {
         break;
       }
     }
+
+    // A paragraph left with nothing in it (editor spacer line) would only add an empty gap.
+    if (!p.textContent?.trim() && !p.querySelector("img, video, audio, iframe, a")) {
+      p.classList.add("is-empty");
+    }
   }
 }
 

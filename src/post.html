@@ -24,7 +24,10 @@
               th:text="${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}"
             ></time>
           </span>
-          <span class="post-meta-item">
+          <span
+            class="post-meta-item"
+            th:if="${#strings.toString(theme.config.article?.show_views) != 'false'}"
+          >
             阅读量
             <span th:text="${post.stats?.visit ?: 0}">0</span>
           </span>

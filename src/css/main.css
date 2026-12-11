@@ -3047,10 +3047,17 @@ a.post-nav-item:hover span {
 }
 
 /* 行内标记 */
+/* 高亮：藤黄荧光笔，只涂文字下半部分，与宣纸底色和墨色相配；长句换行时每行都保持完整 */
 .article-content mark {
-  padding: 0.05em 0.2em;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  padding: 0 0.12em;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, #dcae4a 38%, transparent) 62%,
+    transparent 62%
+  );
   color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .article-content kbd {
@@ -3181,4 +3188,31 @@ a.post-nav-item:hover span {
   overflow-y: hidden;
   text-align: center;
   scrollbar-width: thin;
+}
+
+/* 从网页（X、知乎、Notion 等）粘贴进编辑器时，会带入每个 span 的内联字体、颜色、白色底。
+   这些样式一律带有 font-family，统一还原成主题的正文样式；
+   编辑器里手动设置的文字颜色、高亮（没有 font-family）不受影响。 */
+.article-content [style*="font-family"],
+.article-content span[style*="background-color: rgb(255, 255, 255)"],
+.article-content span[style*="background-color: white"] {
+  background: transparent !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+/* 空段落（编辑器里的空行）不再撑出整段空白；引用内的段间距收紧 */
+.article-content p.is-empty {
+  display: none;
+}
+
+.article-content blockquote p {
+  margin-bottom: 1rem;
+}
+
+.article-content blockquote > :last-child {
+  margin-bottom: 0;
 }
