@@ -19,6 +19,85 @@ function slugify(text: string, used: Set<string>) {
   return slug;
 }
 
+const URL_PATTERN = /https?:\/\/[^\s\u3000-\u303f\uff00-\uffef\u4e00-\u9fff<>"'`]+/g;
+const URL_TRAILING = /[.,;:!?)\]}>]+$/;
+const LINKIFY_SKIP = "a, pre, code, script, style, textarea, button, shiki-code";
+
+/** Turn bare URLs in the article body into real links (underlined, Ctrl/⌘ + click opens a new tab). */
+function setupLinks(root: HTMLElement) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.parentElement?.closest(LINKIFY_SKIP) || !/https?:\/\//.test(node.nodeValue ?? "")
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+
+  for (const node of nodes) {
+    const text = node.nodeValue ?? "";
+    const fragment = document.createDocumentFragment();
+    let last = 0;
+
+    for (const match of text.matchAll(URL_PATTERN)) {
+      const url = match[0].replace(URL_TRAILING, "");
+      const start = match.index ?? 0;
+      let href: URL;
+      try {
+        href = new URL(url);
+      } catch {
+        continue;
+      }
+
+      fragment.append(text.slice(last, start));
+      const link = document.createElement("a");
+      link.href = href.href;
+      link.textContent = url;
+      link.title = "Ctrl / ⌘ + 点击在新标签页打开";
+      link.className = "auto-link";
+      if (href.origin !== window.location.origin) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      fragment.append(link);
+      last = start + url.length;
+    }
+
+    if (last === 0) continue;
+    fragment.append(text.slice(last));
+    node.replaceWith(fragment);
+  }
+}
+
+/** Drop <br> placed before any text at the start of a paragraph: they only add a blank line above it. */
+function trimParagraphBreaks(root: HTMLElement) {
+  for (const p of Array.from(root.querySelectorAll("p"))) {
+    let node = p.firstChild;
+    while (node) {
+      const next = node.nextSibling;
+      if (node.nodeType === Node.TEXT_NODE && !node.nodeValue?.trim()) {
+        node = next;
+      } else if (node instanceof HTMLBRElement) {
+        node.remove();
+        node = next;
+      } else {
+        break;
+      }
+    }
+  }
+}
+
+/** Wrap bare tables (e.g. from imported posts) so wide ones scroll sideways instead of being cut off. */
+function setupTables(root: HTMLElement) {
+  for (const table of Array.from(root.querySelectorAll("table"))) {
+    if (table.closest(".halo-table-wrapper, .table-scroll")) continue;
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-scroll";
+    table.replaceWith(wrapper);
+    wrapper.append(table);
+  }
+}
+
 function setupReadingStats(root: HTMLElement) {
   const target = document.querySelector<HTMLElement>("[data-reading-stats]");
   if (!target) return;
@@ -168,6 +247,9 @@ function setupScrollEffects(onScroll?: () => void) {
 }
 
 if (content) {
+  trimParagraphBreaks(content);
+  setupLinks(content);
+  setupTables(content);
   setupReadingStats(content);
   setupImages(content);
   setupCodeCopy(content);

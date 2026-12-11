@@ -352,7 +352,7 @@ a:hover {
 .article-content {
   max-width: 100%;
   font-size: 1.08rem;
-  line-height: 1.92;
+  line-height: 1.65;
 }
 
 .article-content > :first-child {
@@ -406,7 +406,7 @@ a:hover {
 .article-content blockquote,
 .article-content pre,
 .article-content table {
-  margin: 0 0 1.2rem;
+  margin: 0 0 1.75rem;
 }
 
 .article-content ul,
@@ -1290,7 +1290,7 @@ a {
 .article-content {
   color: color-mix(in srgb, var(--ink) 92%, var(--paper));
   font-size: clamp(1.05rem, 1.4vw, 1.13rem);
-  line-height: 2.02;
+  line-height: 1.65;
   text-align: justify;
   text-justify: inter-ideograph;
 }
@@ -2208,7 +2208,7 @@ a {
     top: 0;
     bottom: 0;
     left: calc(100% + clamp(2rem, 3vw, 3.5rem));
-    width: min(15rem, calc((100vw - 850px) / 2 - 5rem));
+    width: min(15rem, calc((100vw - var(--article-width, 850px)) / 2 - 5rem));
     margin: 0;
     padding: 0;
     background: none;
@@ -2972,4 +2972,213 @@ a.post-nav-item:hover span {
   .archive-item-meta {
     grid-column: 2;
   }
+}
+
+/* 正文链接：段首的空行不再撑出大块留白；链接带下划线，长网址自动换行 */
+
+.article-content a {
+  overflow-wrap: anywhere;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: 0.22em;
+  transition:
+    color 180ms ease,
+    text-decoration-color 180ms ease;
+}
+
+.article-content a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 宽屏：正文随屏幕加宽（目录位置同步跟随），小屏保持原样 */
+
+.article-detail {
+  --article-width: 850px;
+  max-width: var(--article-width);
+}
+
+@media (min-width: 1680px) {
+  .article-detail {
+    --article-width: 980px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .article-detail {
+    --article-width: 1120px;
+  }
+}
+
+@media (min-width: 3000px) {
+  .article-detail {
+    --article-width: 1160px;
+  }
+}
+
+/* 正文元素补全：Halo 编辑器可能生成、但此前没有对应样式的元素 */
+
+/* 标题层级：h4–h6 此前与正文同大同粗，现在拉开差距 */
+.article-content h4 {
+  margin-top: 1.5em;
+  font-size: 1.32rem;
+}
+
+.article-content h5 {
+  margin-top: 1.3em;
+  color: var(--accent-dark);
+  font-size: 1.14rem;
+}
+
+.article-content h6 {
+  margin-top: 1.2em;
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+}
+
+/* 超长字符串、长标识符不再撑破正文（两端对齐时也不再把整行拉散） */
+.article-content :is(p, li, td, th, blockquote, figcaption, summary, h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: break-word;
+}
+
+.article-content :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+/* 行内标记 */
+.article-content mark {
+  padding: 0.05em 0.2em;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: inherit;
+}
+
+.article-content kbd {
+  padding: 0.08em 0.45em;
+  border: 1px solid var(--faint);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--paper-soft);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.article-content del,
+.article-content s {
+  color: var(--muted);
+  text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.article-content abbr[title] {
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+/* 任务列表：去掉项目符号，复选框与文字同行 */
+.article-content ul[data-type="taskList"] {
+  padding-left: 0.2rem;
+  list-style: none;
+}
+
+.article-content ul[data-type="taskList"] > li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.article-content ul[data-type="taskList"] > li > label {
+  flex: 0 0 auto;
+  line-height: 1;
+  user-select: none;
+}
+
+.article-content ul[data-type="taskList"] > li > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.article-content ul[data-type="taskList"] p {
+  margin: 0;
+}
+
+.article-content input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* 折叠块 */
+.article-content details {
+  margin: 0 0 1.75rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--faint);
+  border-left: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--paper-soft) 70%, transparent);
+}
+
+.article-content details > summary {
+  color: var(--accent-dark);
+  font-family: var(--serif);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.article-content details[open] > summary {
+  margin-bottom: 0.8rem;
+}
+
+.article-content details > :last-child {
+  margin-bottom: 0;
+}
+
+/* 音频、视频、内嵌框架 */
+.article-content audio {
+  width: 100%;
+}
+
+.article-content video {
+  width: auto;
+  max-width: 100%;
+  max-height: min(78vh, 760px);
+  margin: 0 auto;
+  background: #1c1b18;
+  object-fit: contain;
+}
+
+.article-content figure[data-content-type="video"] {
+  align-items: center;
+}
+
+.article-content iframe {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--faint);
+  border-radius: 2px;
+  background: var(--paper-soft);
+}
+
+/* 宽表格、宽公式可横向滚动，不再被截断 */
+.table-scroll,
+.halo-table-wrapper,
+.article-content .katex-block,
+.article-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll {
+  margin: 0 0 1.75rem;
+}
+
+.table-scroll > table {
+  margin-bottom: 0;
+}
+
+/* 块级公式：居中；只在过宽时横向滚动，上下留出余量避免出现竖向滚动条 */
+.article-content .katex-block,
+.article-content .katex-display {
+  padding: 0.4rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  scrollbar-width: thin;
 }
